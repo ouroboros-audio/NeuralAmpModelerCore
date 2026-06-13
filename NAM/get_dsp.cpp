@@ -16,6 +16,57 @@ namespace nam
 namespace
 {
 
+bool should_use_fast_tanh(const DspLoadOptions& options)
+{
+  return options.fast_tanh.value_or(activations::Activation::using_fast_tanh);
+}
+
+void promote_tanh_activation(nlohmann::json& node)
+{
+  if (node.is_string())
+  {
+    if (node.get_ref<const std::string&>() == "Tanh")
+      node = "Fasttanh";
+    return;
+  }
+
+  if (node.is_array())
+  {
+    for (auto& item : node)
+      promote_tanh_activation(item);
+    return;
+  }
+
+  if (!node.is_object())
+    return;
+
+  if (auto it = node.find("type"); it != node.end() && it->is_string() && it->get_ref<const std::string&>() == "Tanh")
+    *it = "Fasttanh";
+
+  for (auto& item : node.items())
+    promote_tanh_activation(item.value());
+}
+
+void apply_fast_tanh_options(dspData& conf, const DspLoadOptions& options)
+{
+  if (!conf.config.is_object())
+    return;
+
+  const bool explicitFastTanh = options.fast_tanh.has_value();
+  const bool useFastTanh = should_use_fast_tanh(options);
+
+  if (explicitFastTanh && (conf.architecture == "LSTM" || conf.architecture == "CatLSTM"))
+    conf.config["use_fast_tanh"] = useFastTanh;
+
+  if (!useFastTanh)
+    return;
+
+  if (conf.architecture == "LSTM" || conf.architecture == "CatLSTM")
+    conf.config["use_fast_tanh"] = true;
+
+  promote_tanh_activation(conf.config);
+}
+
 class CoreVersionSupportChecker : public IVersionSupportChecker
 {
 public:
@@ -185,6 +236,14 @@ std::unique_ptr<DSP> get_dsp(const std::filesystem::path config_filename, dspDat
   return get_dsp(conf, options);
 }
 
+std::unique_ptr<DSP> get_dsp(const std::filesystem::path config_filename, dspData& returnedConfig,
+                             const bool useFastTanh)
+{
+  DspLoadOptions options;
+  options.fast_tanh = useFastTanh;
+  return get_dsp(config_filename, returnedConfig, options);
+}
+
 std::unique_ptr<DSP> get_dsp(const nlohmann::json& config, dspData& returnedConfig, DspLoadOptions options)
 {
   populate_dsp_data(config, returnedConfig);
@@ -267,6 +326,8 @@ std::unique_ptr<DSP> get_dsp_with_current_prewarm_default(dspData& conf)
 
 std::unique_ptr<DSP> get_dsp(dspData& conf, DspLoadOptions options)
 {
+  apply_fast_tanh_options(conf, options);
+
   if (!options.prewarm.has_value())
     return get_dsp_with_current_prewarm_default(conf);
 
@@ -275,6 +336,13 @@ std::unique_ptr<DSP> get_dsp(dspData& conf, DspLoadOptions options)
   if (dsp != nullptr)
     dsp->SetPrewarmOnReset(scoped_prewarm_default.PreviousPrewarmOnReset());
   return dsp;
+}
+
+std::unique_ptr<DSP> get_dsp(dspData& conf, const bool useFastTanh)
+{
+  DspLoadOptions options;
+  options.fast_tanh = useFastTanh;
+  return get_dsp(conf, options);
 }
 
 double get_sample_rate_from_nam_file(const nlohmann::json& j)

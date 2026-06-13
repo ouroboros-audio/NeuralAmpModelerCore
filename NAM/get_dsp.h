@@ -75,6 +75,12 @@ struct DspLoadOptions
   /// during get_dsp(), or true to force prewarm during get_dsp(). When an override is provided, the returned model is
   /// restored to the caller's previous prewarm-on-reset default before get_dsp() returns.
   std::optional<bool> prewarm = std::nullopt;
+
+  /// \brief Whether to load tanh-based model activations using the fast tanh approximation.
+  ///
+  /// std::nullopt preserves the current global fast-tanh setting. Set this to true or false to control fast-tanh
+  /// behavior for the model being loaded.
+  std::optional<bool> fast_tanh = std::nullopt;
 };
 
 /// \brief Get NAM from a .nam file at the provided location
@@ -88,6 +94,7 @@ std::unique_ptr<DSP> get_dsp(const std::filesystem::path config_filename, DspLoa
 /// \param options Loading options
 /// \return Unique pointer to a DSP object
 std::unique_ptr<DSP> get_dsp(dspData& conf, DspLoadOptions options = DspLoadOptions());
+std::unique_ptr<DSP> get_dsp(dspData& conf, bool useFastTanh);
 
 /// \brief Get NAM from a .nam file and store its configuration
 ///
@@ -98,6 +105,7 @@ std::unique_ptr<DSP> get_dsp(dspData& conf, DspLoadOptions options = DspLoadOpti
 /// \return Unique pointer to a DSP object
 std::unique_ptr<DSP> get_dsp(const std::filesystem::path config_filename, dspData& returnedConfig,
                              DspLoadOptions options = DspLoadOptions());
+std::unique_ptr<DSP> get_dsp(const std::filesystem::path config_filename, dspData& returnedConfig, bool useFastTanh);
 
 /// \brief Get NAM from a provided configuration JSON object
 /// \param config JSON configuration object

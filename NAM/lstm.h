@@ -21,7 +21,7 @@ public:
   /// \param input_size Size of the input vector
   /// \param hidden_size Size of the hidden state
   /// \param weights Iterator to the weights vector. Will be advanced as weights are consumed.
-  LSTMCell(const int input_size, const int hidden_size, std::vector<float>::iterator& weights);
+  LSTMCell(const int input_size, const int hidden_size, std::vector<float>::iterator& weights, bool useFastTanh);
 
   /// \brief Get the current hidden state
   /// \return Hidden state vector
@@ -46,6 +46,7 @@ private:
 
   // Cell state
   Eigen::VectorXf _c;
+  bool _useFastTanh = false;
 
   long _get_hidden_size() const { return this->_b.size() / 4; };
   long _get_input_size() const { return this->_xh.size() - this->_get_hidden_size(); };
@@ -67,7 +68,7 @@ public:
   /// \param weights Model weights vector
   /// \param expected_sample_rate Expected sample rate in Hz (-1.0 if unknown)
   LSTM(const int in_channels, const int out_channels, const int num_layers, const int input_size, const int hidden_size,
-       std::vector<float>& weights, const double expected_sample_rate = -1.0);
+       std::vector<float>& weights, const double expected_sample_rate = -1.0, bool useFastTanh = false);
 
   /// \brief Destructor
   ~LSTM() = default;
@@ -101,6 +102,7 @@ struct LSTMConfig : public ModelConfig
   int hidden_size;
   int in_channels;
   int out_channels;
+  bool use_fast_tanh = false;
 
   std::unique_ptr<DSP> create(std::vector<float> weights, double sampleRate) override;
 };

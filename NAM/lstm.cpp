@@ -6,8 +6,10 @@
 #include "registry.h"
 #include "lstm.h"
 
-nam::lstm::LSTMCell::LSTMCell(const int input_size, const int hidden_size, std::vector<float>::iterator& weights)
+nam::lstm::LSTMCell::LSTMCell(const int input_size, const int hidden_size, std::vector<float>::iterator& weights,
+                              const bool useFastTanh)
 {
+  this->_useFastTanh = useFastTanh;
   // Resize arrays
   this->_w.resize(4 * hidden_size, input_size + hidden_size);
   this->_b.resize(4 * hidden_size);
@@ -43,16 +45,16 @@ void nam::lstm::LSTMCell::process_(const Eigen::VectorXf& x)
   const long o_offset = 3 * hidden_size;
   const long h_offset = input_size;
 
-  if (activations::Activation::using_fast_tanh)
+  if (this->_useFastTanh)
   {
     for (auto i = 0; i < hidden_size; i++)
       this->_c[i] =
-        activations::fast_sigmoid(this->_ifgo[i + f_offset]) * this->_c[i]
-        + activations::fast_sigmoid(this->_ifgo[i + i_offset]) * activations::fast_tanh(this->_ifgo[i + g_offset]);
+        activations::sigmoid(this->_ifgo[i + f_offset]) * this->_c[i]
+        + activations::sigmoid(this->_ifgo[i + i_offset]) * activations::fast_tanh(this->_ifgo[i + g_offset]);
 
     for (int i = 0; i < hidden_size; i++)
       this->_xh[i + h_offset] =
-        activations::fast_sigmoid(this->_ifgo[i + o_offset]) * activations::fast_tanh(this->_c[i]);
+        activations::sigmoid(this->_ifgo[i + o_offset]) * activations::fast_tanh(this->_c[i]);
   }
   else
   {
@@ -66,7 +68,8 @@ void nam::lstm::LSTMCell::process_(const Eigen::VectorXf& x)
 }
 
 nam::lstm::LSTM::LSTM(const int in_channels, const int out_channels, const int num_layers, const int input_size,
-                      const int hidden_size, std::vector<float>& weights, const double expected_sample_rate)
+                      const int hidden_size, std::vector<float>& weights, const double expected_sample_rate,
+                      const bool useFastTanh)
 : DSP(in_channels, out_channels, expected_sample_rate)
 {
   // Allocate input and output vectors
@@ -75,7 +78,7 @@ nam::lstm::LSTM::LSTM(const int in_channels, const int out_channels, const int n
 
   std::vector<float>::iterator it = weights.begin();
   for (int i = 0; i < num_layers; i++)
-    this->_layers.push_back(LSTMCell(i == 0 ? input_size : hidden_size, hidden_size, it));
+    this->_layers.push_back(LSTMCell(i == 0 ? input_size : hidden_size, hidden_size, it, useFastTanh));
 
   // Load head weight as matrix (out_channels x hidden_size)
   // Weights are stored row-major: first row (output 0), then row 1 (output 1), etc.
@@ -174,6 +177,7 @@ nam::lstm::LSTMConfig nam::lstm::parse_config_json(const nlohmann::json& config)
   // Default to 1 channel in/out for backward compatibility
   c.in_channels = config.value("in_channels", 1);
   c.out_channels = config.value("out_channels", 1);
+  c.use_fast_tanh = config.value("use_fast_tanh", activations::Activation::using_fast_tanh);
   return c;
 }
 
@@ -181,7 +185,7 @@ nam::lstm::LSTMConfig nam::lstm::parse_config_json(const nlohmann::json& config)
 std::unique_ptr<nam::DSP> nam::lstm::LSTMConfig::create(std::vector<float> weights, double sampleRate)
 {
   return std::make_unique<nam::lstm::LSTM>(
-    in_channels, out_channels, num_layers, input_size, hidden_size, weights, sampleRate);
+    in_channels, out_channels, num_layers, input_size, hidden_size, weights, sampleRate, use_fast_tanh);
 }
 
 // Config parser for ConfigParserRegistry
