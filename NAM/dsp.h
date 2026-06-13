@@ -11,7 +11,7 @@
 #include <Eigen/Dense>
 
 #include "activations.h"
-#include "json.hpp"
+#include <nlohmann/json.hpp>
 #include "model_config.h"
 
 #ifdef NAM_SAMPLE_FLOAT

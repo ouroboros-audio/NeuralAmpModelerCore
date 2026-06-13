@@ -3,7 +3,7 @@
 #include <cassert>
 #include <string>
 
-#include "json.hpp"
+#include <nlohmann/json.hpp>
 
 #include "NAM/wavenet/model.h"
 

@@ -18,7 +18,7 @@
   #include <memory>
 
   #include "../model_config.h"
-  #include "json.hpp"
+  #include <nlohmann/json.hpp>
 
 namespace nam
 {

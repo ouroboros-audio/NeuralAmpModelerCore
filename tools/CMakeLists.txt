@@ -13,7 +13,7 @@ set(AUDIO_DSP_TOOLS_WAV_SOURCES "${AUDIO_DSP_TOOLS_DIR}/dsp/wav.cpp")
 
 include_directories(tools ..)
 include_directories(tools ${NAM_DEPS_PATH}/eigen)
-include_directories(tools ${NAM_DEPS_PATH}/nlohmann)
+include_directories(tools ${NAM_DEPS_PATH}/json/single_include)
 include_directories(tools ${AUDIO_DSP_TOOLS_DIR}/dsp)
 
 add_executable(loadmodel loadmodel.cpp ${NAM_SOURCES})

@@ -1,6 +1,18 @@
 [submodule "Dependencies/eigen"]
 	path = Dependencies/eigen
-	url = https://gitlab.com/libeigen/eigen
+	url = https://github.com/ouroboros-audio/eigen
+	branch = 5.0
+	upstream-url = https://gitlab.com/libeigen/eigen
+	upstream-branch = 5.0
 [submodule "Dependencies/AudioDSPTools"]
 	path = Dependencies/AudioDSPTools
-	url = https://github.com/sdatkinson/AudioDSPTools.git
+	url = https://github.com/ouroboros-audio/AudioDSPTools
+	branch = ath/main
+	upstream-url = https://github.com/sdatkinson/AudioDSPTools.git
+	upstream-branch = main
+[submodule "Dependencies/json"]
+	path = Dependencies/json
+	url = https://github.com/ouroboros-audio/json
+	branch = master
+	upstream-url = https://github.com/nlohmann/json
+	upstream-branch = master

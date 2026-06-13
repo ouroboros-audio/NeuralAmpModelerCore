@@ -17,7 +17,7 @@
   #include <utility>
   #include <vector>
 
-  #include "json.hpp"
+  #include <nlohmann/json.hpp>
 
   #include "NAM/dsp.h"
   #include "NAM/wavenet/a2_fast.h"
