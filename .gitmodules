@@ -6,7 +6,7 @@
 	upstream-branch = 5.0
 [submodule "Dependencies/AudioDSPTools"]
 	path = Dependencies/AudioDSPTools
-	url = https://github.com/ouroboros-audio/AudioDSPTools
+	url = https://github.com/ouroboros-audio/AudioDSPTools.git
 	branch = ath/main
 	upstream-url = https://github.com/sdatkinson/AudioDSPTools.git
 	upstream-branch = main
